@@ -99,7 +99,8 @@ The Dengage SDK is organized into three modules, allowing you to import only wha
 | **Module**   | **Description**                                                                                  |
 |--------------|--------------------------------------------------------------------------------------------------|
 | sdk          | Core module required for analytics, in-app messaging and Firebase messaging service integration. |
-| sdk-geofence | Enables geofence features.                                                                       |
+| sdk-geofence | Enables geofence features (Google Play Services).                                                |
+| sdk-geofence-hms | Geofence on Huawei devices (Huawei Location Kit). Use it with or without `sdk-geofence`.     |
 | sdk-hms      | Huawei messaging service integration.                                                            |
 
 Latest SDK version: `6.0.106`
@@ -1661,7 +1662,7 @@ Parameters:
 
 ## Geofence
 
-The **Dengage Android Geofence SDK** enhances the **Dengage Android SDK** by integrating geofence capabilities through the **Play Services Location** library.
+The **Dengage Android Geofence SDK** enhances the **Dengage Android SDK** by integrating geofence capabilities through the **Play Services Location** library, or the **Huawei Location Kit** on devices without Google services.
 
 ### Geofence Installation
 
@@ -1673,6 +1674,20 @@ dependencies {
   implementation 'com.github.dengage-tech.dengage-android-sdk:sdk-geofence:6.0.106'
 }
 ```
+
+`sdk-geofence` uses Google Play Services. If your app also targets Huawei devices without Google services, add `sdk-geofence-hms` as well:
+
+```groovy
+dependencies {
+  implementation 'com.github.dengage-tech.dengage-android-sdk:sdk:6.0.106'
+  implementation 'com.github.dengage-tech.dengage-android-sdk:sdk-geofence:6.0.106'
+  implementation 'com.github.dengage-tech.dengage-android-sdk:sdk-geofence-hms:6.0.106'
+}
+```
+
+If your app is Huawei-only, use `sdk-geofence-hms` instead of `sdk-geofence`, so no Google dependency is added. Add the Huawei Maven repository (`https://developer.huawei.com/repo/`) to your repositories.
+
+The engine behaves the same on both providers. When both modules are present, the SDK picks one per device: Huawei if the push token is a Huawei one, otherwise Google. A provider whose services are not available on the device is skipped. If none is available, geofence stays off. Your code does not change, `DengageGeofence` is the same in every setup.
 
 ### Geofence Initialization
 

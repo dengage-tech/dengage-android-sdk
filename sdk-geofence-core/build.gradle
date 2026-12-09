@@ -1,0 +1,65 @@
+plugins {
+    id 'com.android.library'
+    id 'kotlin-android'
+    id 'maven-publish'
+}
+
+android {
+    namespace 'com.dengage.geofence'
+    compileSdk 35
+
+    defaultConfig {
+        minSdk 19
+        targetSdk 35
+        versionCode 1
+        versionName "1.0"
+        multiDexEnabled true
+
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        consumerProguardFiles "consumer-rules.pro"
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    kotlinOptions {
+        jvmTarget = '17'
+    }
+    buildFeatures {
+        buildConfig = true
+    }
+
+}
+afterEvaluate {
+    publishing {
+        publications {
+            release(MavenPublication) {
+                from components.findByName('release')
+            }
+        }
+    }
+}
+
+
+dependencies {
+
+    implementation project(':sdk')
+
+    // Geofence Engine v2: boundary/resume scheduling + offline local notification
+    implementation "androidx.work:work-runtime-ktx:2.9.1"
+    implementation "androidx.core:core-ktx:1.16.0"
+
+    // test dependencies
+    testImplementation "junit:junit:4.13.2"
+    testImplementation 'androidx.test:core:1.6.1'
+    testImplementation "org.robolectric:robolectric:4.12.2"
+    testImplementation "io.mockk:mockk:1.12.7"
+
+}

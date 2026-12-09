@@ -4,6 +4,15 @@
 
 ### New Features
 
+- Add geofence support for Huawei devices through the new `sdk-geofence-hms` module (Huawei Location Kit). Fence registration, diff, stop/start, silent push resync and the `geofenceEnabled` server switch run in shared code, so Huawei behaves the same as Google
+- Split the geofence module: `sdk-geofence-core` (shared engine, no Google or Huawei code), `sdk-geofence-gms` and `sdk-geofence-hms`. `sdk-geofence` stays as before and now pulls in core and gms, so existing apps keep the same dependency line and only change the version
+- When both provider modules are installed the SDK picks one per device: Huawei if the push token is a Huawei one, otherwise Google. If the device switches provider, the old provider's fences are removed. If neither is available, geofence stays off instead of failing
+
+### Changes
+
+- Boot, location provider change and app update are handled by one `SystemStateReceiver` in core instead of `GeofenceBroadcastReceiver`. The class name, action strings and request codes of `GeofenceBroadcastReceiver` are unchanged, so fences registered by an earlier version keep working
+- `OsGeofenceRegistrar` and `RegisteredFenceIdsStore` are removed. They were internal to the geofence engine
+
 - Report push dismiss events: swiping away or clearing a push sends `POST /api/mobile/dismiss` (or `/api/transactional/mobile/dismiss` for transactional pushes) with the same parameters and routing as the open event, for text, rich and carousel pushes with or without action buttons, from both `NotificationReceiver` and the internal receiver
 - Add `Dengage.sendDismissEvent(buttonId, itemId, message)` (and `DengageManager.sendDismissEvent`) next to `sendOpenEvent`
 - Skip a dismiss for a message that was already opened, and send each dismiss at most once per message

@@ -11,4 +11,7 @@ rootProject.name = "DengageAndroid"
 include ':app'
 include ':sdk'
 include ':sdk-geofence'
+include ':sdk-geofence-core'
+include ':sdk-geofence-gms'
+include ':sdk-geofence-hms'
 include ':sdk-hms'

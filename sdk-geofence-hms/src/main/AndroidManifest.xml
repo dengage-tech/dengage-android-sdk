@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application>
+
+        <!-- Huawei Location Kit callbacks (geofence conversions, location updates). Boot, provider
+             change and app update are handled once by core's SystemStateReceiver. -->
+        <receiver
+            android:name="com.dengage.geofence.hms.HmsGeofenceReceiver"
+            android:enabled="true"
+            android:exported="false" />
+
+    </application>
+
+</manifest>
