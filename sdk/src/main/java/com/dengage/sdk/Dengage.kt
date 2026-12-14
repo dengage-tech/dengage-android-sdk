@@ -149,6 +149,8 @@ object Dengage {
             }
 
             override fun sendSubscription(subscription: Subscription) {
+                // This object was read before the async token/ad id work, its contactKey can be stale.
+                Prefs.subscription?.let { subscription.contactKey = it.contactKey }
                 subscriptionManager.saveSubscription(subscription)
                 subscriptionManager.sendSubscription()
                 inAppSessionManager.sendFirstLaunchEvent()
