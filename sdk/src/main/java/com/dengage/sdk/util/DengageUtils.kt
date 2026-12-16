@@ -22,6 +22,15 @@ import java.util.*
 
 object DengageUtils {
 
+    /**
+     * Shortens a push token for logs: the first 6 characters and the length, e.g.
+     * `fXk3aB…(163 chars)`. Use [com.dengage.sdk.Dengage.getToken] to read the full token.
+     */
+    fun maskToken(token: String?): String {
+        if (token.isNullOrEmpty()) return "<empty>"
+        return "${token.take(6)}…(${token.length} chars)"
+    }
+
     fun getDeviceId(): String {
         if (Prefs.installationId == null) {
             Prefs.installationId = UUID.randomUUID().toString()

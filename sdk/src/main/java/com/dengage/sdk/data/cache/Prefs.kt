@@ -3,6 +3,7 @@ package com.dengage.sdk.data.cache
 import java.util.Locale
 import android.content.Context
 import android.content.SharedPreferences
+import androidx.annotation.VisibleForTesting
 import androidx.core.content.edit
 import com.dengage.sdk.data.remote.api.NotificationDisplayPriorityConfiguration
 import com.dengage.sdk.domain.configuration.model.SdkParameters
@@ -18,6 +19,7 @@ import com.dengage.sdk.domain.subscription.model.Subscription
 import com.dengage.sdk.domain.visitcount.model.VisitCountItem
 import com.dengage.sdk.util.Constants
 import com.dengage.sdk.util.ContextHolder
+import com.dengage.sdk.util.GsonHolder
 
 import com.dengage.sdk.domain.inappmessage.model.Cart
 import com.dengage.sdk.domain.inappmessage.model.ClientPageInfo
@@ -28,6 +30,28 @@ object Prefs {
 
     internal val preferences: SharedPreferences by lazy {
         ContextHolder.context.getSharedPreferences(Constants.PREFS_NAME, Context.MODE_PRIVATE)
+    }
+
+    /**
+     * Push token and subscription values, encrypted with an Android Keystore key. See
+     * [SecureValueStore] for migration of plain text values and key loss.
+     */
+    private val secureStore: SecureValueStore by lazy {
+        SecureValueStore(preferences, KeystoreValueCipher())
+    }
+
+    private inline fun <reified T : Any> getSecure(key: PreferenceKey): T? = try {
+        secureStore.getString(key.name)?.let { GsonHolder.fromJson<T>(it) }
+    } catch (e: Exception) {
+        null
+    }
+
+    private fun setSecure(key: PreferenceKey, value: Any?) {
+        try {
+            secureStore.putString(key.name, value?.let { GsonHolder.toJson(it) })
+        } catch (e: Exception) {
+            DengageLogger.error("Prefs: could not store $key: ${e.javaClass.simpleName}")
+        }
     }
 
     internal var installationId: String?
@@ -79,8 +103,8 @@ object Prefs {
         set(value) = preferences.set(PreferenceKey.NOTIFICATION_CHANNEL_NAME, value)
 
     var subscription: Subscription?
-        get() = preferences.get(PreferenceKey.SUBSCRIPTION)
-        internal set(value) = preferences.set(PreferenceKey.SUBSCRIPTION, value)
+        get() = getSecure(PreferenceKey.SUBSCRIPTION)
+        internal set(value) = setSecure(PreferenceKey.SUBSCRIPTION, value)
 
     internal var inboxMessageFetchTime: Long
         get() = preferences.get(PreferenceKey.INBOX_MESSAGE_FETCH_TIME, 0) ?: 0
@@ -123,8 +147,8 @@ object Prefs {
         set(value) = preferences.set(PreferenceKey.SUBSCRIPTION_CALL_TIME, value)
 
     internal var previousSubscription: Subscription?
-        get() = preferences.get(PreferenceKey.PREVIOUS_SUBSCRIPTION)
-        set(value) = preferences.set(PreferenceKey.PREVIOUS_SUBSCRIPTION, value)
+        get() = getSecure(PreferenceKey.PREVIOUS_SUBSCRIPTION)
+        set(value) = setSecure(PreferenceKey.PREVIOUS_SUBSCRIPTION, value)
 
 
     internal var firstLaunchTime: Long
@@ -242,8 +266,18 @@ object Prefs {
         set (value) = preferences.set(PreferenceKey.LOCATION_PERMISSION, value)
 
     internal var token: String
-        get() = preferences.get(PreferenceKey.TOKEN, "") ?: ""
-        set(value) = preferences.set(PreferenceKey.TOKEN, value)
+        get() = try {
+            secureStore.getString(PreferenceKey.TOKEN.name) ?: ""
+        } catch (e: Exception) {
+            ""
+        }
+        set(value) {
+            try {
+                secureStore.putString(PreferenceKey.TOKEN.name, value.ifEmpty { null })
+            } catch (e: Exception) {
+                DengageLogger.error("Prefs: could not store TOKEN: ${e.javaClass.simpleName}")
+            }
+        }
 
     internal var clientEvents: MutableMap<String, MutableList<ClientEvent>>
         get() = preferences.get(PreferenceKey.CLIENT_EVENTS) ?: mutableMapOf()
@@ -303,5 +337,12 @@ object Prefs {
 
     fun clear() {
         preferences.edit { clear() }
+        secureStore.clearCache()
+    }
+
+    /** Makes the next secure read decrypt from disk, as in a fresh process. */
+    @VisibleForTesting
+    internal fun clearSecureCacheForTest() {
+        secureStore.clearCache()
     }
 }

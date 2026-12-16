@@ -200,7 +200,9 @@ class SubscriptionManager :
                 locationPermission = DengageUtils.getLocationPermissionStatusString(ContextHolder.context)
             }
             Prefs.subscription = subscription
-            DengageLogger.verbose("saveSubscription: ${GsonHolder.gson.toJson(subscription)}")
+            DengageLogger.verbose(
+                "saveSubscription: ${GsonHolder.gson.toJson(subscription.copy(token = DengageUtils.maskToken(subscription.token)))}"
+            )
         } catch (_: Throwable) {
         }
     }

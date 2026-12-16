@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- mockk-android declares minSdk 26; instrumented tests run on API 26+ devices only. -->
+    <uses-sdk tools:overrideLibrary="io.mockk, io.mockk.proxy.android" />
+</manifest>

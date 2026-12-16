@@ -3,6 +3,7 @@ package com.dengage.sdk.manager.configuration.util
 import com.dengage.sdk.push.IDengageHmsManager
 import com.dengage.sdk.util.ContextHolder
 import com.dengage.sdk.util.DengageLogger
+import com.dengage.sdk.util.DengageUtils
 import com.google.android.gms.ads.identifier.AdvertisingIdClient
 import com.google.android.gms.common.ConnectionResult
 import com.google.android.gms.common.GoogleApiAvailabilityLight
@@ -49,7 +50,7 @@ object ConfigurationUtils {
                         if (token == null) {
                             DengageLogger.error("Firebase token is null")
                         } else {
-                            DengageLogger.debug("Firebase token is $token")
+                            DengageLogger.debug("Firebase token is ${DengageUtils.maskToken(token)}")
                             onTokenResult.invoke(token)
                         }
                     } else {

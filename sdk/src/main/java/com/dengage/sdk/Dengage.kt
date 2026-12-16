@@ -301,7 +301,7 @@ object Dengage {
     }
 
     fun onNewToken(token: String?) {
-        DengageLogger.debug("On new token: $token")
+        DengageLogger.debug("On new token: ${DengageUtils.maskToken(token)}")
         setToken(token = token)
     }
 

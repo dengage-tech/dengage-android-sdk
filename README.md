@@ -75,7 +75,7 @@
 
 ### Requirements
 
-- Minimum Android version supported `19+`
+- Minimum Android version supported `23+` (Android 6.0)
 
 ### SDK Installation
 

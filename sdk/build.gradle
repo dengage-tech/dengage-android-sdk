@@ -9,7 +9,7 @@ android {
     compileSdk 36
 
     defaultConfig {
-        minSdk 19
+        minSdk 23
         targetSdk 36
         versionCode 1
         versionName "1.0"
@@ -34,6 +34,13 @@ android {
     }
     buildFeatures {
         buildConfig = true
+    }
+    packaging {
+        resources {
+            // Duplicate licence files from mockk-android's JUnit 5 dependencies break the
+            // instrumented test APK.
+            excludes += ['META-INF/LICENSE.md', 'META-INF/LICENSE-notice.md']
+        }
     }
 
 

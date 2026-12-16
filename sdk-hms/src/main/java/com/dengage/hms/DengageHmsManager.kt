@@ -3,6 +3,7 @@ package com.dengage.hms
 import com.dengage.sdk.push.IDengageHmsManager
 import com.dengage.sdk.util.ContextHolder
 import com.dengage.sdk.util.DengageLogger
+import com.dengage.sdk.util.DengageUtils
 import com.huawei.hms.api.HuaweiApiAvailability
 import com.huawei.agconnect.AGConnectOptionsBuilder
 import com.huawei.hms.aaid.HmsInstanceId
@@ -30,7 +31,7 @@ class DengageHmsManager : IDengageHmsManager {
                     if (token == null) {
                         DengageLogger.error("Hms token is null")
                     } else {
-                        DengageLogger.debug("Hms appId is $huaweiAppId, token is $token")
+                        DengageLogger.debug("Hms appId is $huaweiAppId, token is ${DengageUtils.maskToken(token)}")
                         onTokenResult.invoke(token)
                     }
                 } catch (e: Exception) {

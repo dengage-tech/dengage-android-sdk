@@ -1,5 +1,16 @@
 # Changelog
 
+## [Unreleased]
+
+### Breaking Changes
+
+- Minimum supported Android version is now 6.0 (API 23), up from API 19, for `sdk`, `sdk-hms` and `sdk-geofence`: the Android Keystore AES keys used below need API 23
+
+### Security
+
+- Store the push token and the subscription (token, `udid`, `contactKey`, `advertisingId`, `partner_device_id`) encrypted with AES-256-GCM under a key held in the Android Keystore, instead of as plain text in the `___DEN_DEVICE_UNIQUE_ID___` SharedPreferences file. Encrypted values are kept under new keys (`TOKEN_ENC`, `SUBSCRIPTION_ENC`, `PREVIOUS_SUBSCRIPTION_ENC`) and the plain text keys are removed, so an app that goes back to an earlier SDK version finds no stored token or subscription and fetches the token again, instead of reading cipher text. Values written by earlier versions are encrypted on first read, with no integration change; a plain text value written by an earlier version after a downgrade takes precedence when the app upgrades again. If a value cannot be decrypted (for example after app data is restored on another device, since Keystore keys are not backed up), it is treated as missing: the token is fetched again from FCM/HMS and the subscription is rebuilt, keeping the `udid`; a `contactKey` that is not passed again is lost. If the Keystore cannot encrypt, the value is kept in memory only and never written as plain text
+- Log push tokens shortened (first 6 characters and the length) instead of in full; use `Dengage.getToken()` to read the full token
+
 ## [6.0.106] - 2026-11-11
 
 ### New Features
