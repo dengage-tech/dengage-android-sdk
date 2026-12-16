@@ -966,14 +966,16 @@ object Dengage {
         recommendationView: RecommendationView,
         activity: Activity,
         screenName: String? = null,
-        customParams: HashMap<String, String>? = null
+        customParams: HashMap<String, String>? = null,
+        context: HashMap<String, String>? = null
     ) {
         inAppMessageManager.getRecommendation(
             activity = activity,
             recommendationView = recommendationView,
             recommendationPropertyId = recommendationPropertyId,
             screenName = screenName,
-            params = customParams
+            params = customParams,
+            context = context
         )
     }
 

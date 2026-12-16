@@ -25,11 +25,12 @@ import java.util.concurrent.TimeUnit
  * Collects user behavior data, sends a POST request to the Recommendation API,
  * and returns the recommendation response back to the bridge.
  *
- * @param customParams extra key/value pairs supplied by the host app through
- * Dengage.getRecommendation. They are merged into the request body.
+ * @param recommendationContext key/value pairs supplied by the host app through
+ * the context parameter of Dengage.getRecommendation. Sent as the ctx object
+ * of the request body.
  */
 class RecommendationHandler(
-    private val customParams: Map<String, String>? = null
+    private val recommendationContext: Map<String, String>? = null
 ) : AsyncBridgeHandler {
 
     private val client = OkHttpClient.Builder()
@@ -140,11 +141,8 @@ class RecommendationHandler(
             body["lpc"] = RealTimeInAppParamHolder.lastPurchasedCategories
         }
 
-        // Custom params from Dengage.getRecommendation. Applied before the payload so
-        // that a value the campaign explicitly requests through the bridge still wins.
-        customParams?.forEach { (key, value) ->
-            body[key] = value
-        }
+        // Context from Dengage.getRecommendation, sent as a nested ctx object.
+        if (!recommendationContext.isNullOrEmpty()) body["ctx"] = recommendationContext
 
         // Add extra fields from payload (excluding containerKey, mapping known aliases)
         val keyMapping = mapOf("maxRecommendationCount" to "mrc")

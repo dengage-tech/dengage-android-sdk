@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal">
+
+    <androidx.appcompat.widget.AppCompatEditText
+        android:id="@+id/etContextKey"
+        android:layout_width="0dp"
+        android:layout_height="@dimen/base_component_height"
+        android:layout_weight="0.45"
+        android:gravity="center_horizontal"
+        android:hint="Context key"
+        android:inputType="text"
+        android:textSize="@dimen/dengage_text_size_medium" />
+
+    <View
+        android:layout_width="0dp"
+        android:layout_height="@dimen/base_component_height"
+        android:layout_weight="0.1" />
+
+    <androidx.appcompat.widget.AppCompatEditText
+        android:id="@+id/etContextValue"
+        android:layout_width="0dp"
+        android:layout_height="@dimen/base_component_height"
+        android:layout_weight="0.45"
+        android:gravity="center_horizontal"
+        android:hint="Context value"
+        android:inputType="text"
+        android:textSize="@dimen/dengage_text_size_medium" />
+
+</LinearLayout>

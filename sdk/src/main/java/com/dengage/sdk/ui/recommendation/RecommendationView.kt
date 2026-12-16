@@ -39,7 +39,7 @@ open class RecommendationView : WebView {
     private var isClicked: Boolean = false
     var activityContext: Activity? = null
     private var dengageBridge: DengageBridge? = null
-    private var customParams: Map<String, String>? = null
+    private var recommendationContext: Map<String, String>? = null
 
     constructor(context: Context?) : super(context!!) {
         contextWebView = context
@@ -62,11 +62,11 @@ open class RecommendationView : WebView {
     internal fun populateRecommendation(
         inAppMessageParam: InAppMessage,
         activityParam: Activity,
-        customParamsParam: Map<String, String>? = null
+        recommendationContextParam: Map<String, String>? = null
     ) {
         inAppMessage = inAppMessageParam
         activityContext = activityParam
-        customParams = customParamsParam
+        recommendationContext = recommendationContextParam
         val contentParams = inAppMessage.data.content.params
         setHtmlContent(contentParams)
     }
@@ -100,7 +100,7 @@ open class RecommendationView : WebView {
                     register(HttpRequestHandler(inAppMessage))
                     register(DeviceInfoHandler())
                     register(StorageHandler())
-                    register(RecommendationHandler(customParams))
+                    register(RecommendationHandler(recommendationContext))
                     register(RecommendationEventHandler())
                 }
 

@@ -536,7 +536,8 @@ class InAppMessageManager :
         recommendationView: RecommendationView,
         recommendationPropertyId: String,
         screenName: String? = null,
-        params: HashMap<String, String>? = null
+        params: HashMap<String, String>? = null,
+        context: HashMap<String, String>? = null
     ) {
         val inAppMessages =
             InAppMessageUtils.findNotExpiredInAppMessages(Date(), Prefs.inAppMessages)
@@ -556,7 +557,7 @@ class InAppMessageManager :
         if (priorMessage != null) {
             DengageLogger.debug("getRecommendation: Found matching recommendation message: ${priorMessage.id}")
             recommendationView.visibility = View.VISIBLE
-            recommendationView.populateRecommendation(priorMessage, activity, params)
+            recommendationView.populateRecommendation(priorMessage, activity, context)
             RecommendationView.inAppMessageCallback = this@InAppMessageManager
             setInAppMessageAsDisplayed(priorMessage)
 

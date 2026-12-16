@@ -2,6 +2,8 @@ package com.dengage.android.kotlin.sample.ui.fragment
 
 import android.content.Intent
 import android.net.Uri
+import android.view.LayoutInflater
+import android.widget.EditText
 import com.dengage.android.kotlin.sample.R
 import com.dengage.android.kotlin.sample.databinding.FragmentRecommendationBinding
 import com.dengage.android.kotlin.sample.ui.base.BaseDataBindingFragment
@@ -16,28 +18,22 @@ class RecommendationFragment : BaseDataBindingFragment<FragmentRecommendationBin
     override fun init() {
         binding.etPropertyId.setText("1")
         binding.etScreenName.setText("recommendation")
+
+        addContextField()
+        binding.btnAddContextField.setOnClickListener { addContextField() }
+
         binding.btnShowRecommendation.setOnClickListener {
             val propertyId = binding.etPropertyId.text.toString().trim()
             val screenName = binding.etScreenName.text.toString().trim()
-            val customKey1 = binding.etCustomKey1.text.toString().trim()
-            val customValue1 = binding.etCustomValue1.text.toString().trim()
-            val customKey2 = binding.etCustomKey2.text.toString().trim()
-            val customValue2 = binding.etCustomValue2.text.toString().trim()
+            val context = collectContext()
 
-            val customParams = hashMapOf<String, String>()
-            if (customKey1.isNotEmpty() && customValue1.isNotEmpty()) {
-                customParams[customKey1] = customValue1
-            }
-            if (customKey2.isNotEmpty() && customValue2.isNotEmpty()) {
-                customParams[customKey2] = customValue2
-            }
             //binding.recommendationView.setBackgroundColor(Color.LTGRAY)
             Dengage.getRecommendation(
                 recommendationPropertyId = propertyId,
                 recommendationView = binding.recommendationView,
                 activity = requireActivity(),
                 screenName = screenName.ifEmpty { null },
-                customParams = customParams.ifEmpty { null }
+                context = context.ifEmpty { null }
             )
         }
 
@@ -49,5 +45,28 @@ class RecommendationFragment : BaseDataBindingFragment<FragmentRecommendationBin
             val deeplink = Uri.parse("dengagesample://recommendationOrder?productId=42")
             startActivity(Intent(Intent.ACTION_VIEW, deeplink))
         }
+    }
+
+    /** Appends an empty key/value row to the context section. */
+    private fun addContextField() {
+        LayoutInflater.from(requireContext()).inflate(
+            R.layout.item_recommendation_context_field,
+            binding.llContextFields,
+            true
+        )
+    }
+
+    /** Builds the context map from every row; rows with an empty key or value are skipped. */
+    private fun collectContext(): HashMap<String, String> {
+        val context = hashMapOf<String, String>()
+        for (i in 0 until binding.llContextFields.childCount) {
+            val row = binding.llContextFields.getChildAt(i)
+            val key = row.findViewById<EditText>(R.id.etContextKey).text.toString().trim()
+            val value = row.findViewById<EditText>(R.id.etContextValue).text.toString().trim()
+            if (key.isNotEmpty() && value.isNotEmpty()) {
+                context[key] = value
+            }
+        }
+        return context
     }
 }
