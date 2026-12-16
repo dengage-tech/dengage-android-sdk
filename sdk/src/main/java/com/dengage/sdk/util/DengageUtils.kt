@@ -63,7 +63,7 @@ object DengageUtils {
     }
 
     fun getSdkVersion(): String {
-        return "6.0.106"
+        return "6.0.107"
     }
 
     fun getUserAgent(context: Context): String {
