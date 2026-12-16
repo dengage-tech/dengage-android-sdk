@@ -22,7 +22,6 @@ class SubscriptionManager :
     private var firebaseIntegrationKey: String? = null
     private var huaweiIntegrationKey: String? = null
     private var deviceId: String? = null
-    private var contactKey: String? = null
     private var partnerDeviceId: String? = null
     private var deviceConfigPref: DeviceConfigurationPreference? = null
 
@@ -39,15 +38,17 @@ class SubscriptionManager :
         this.huaweiIntegrationKey = huaweiIntegrationKey
         this.deviceId = deviceId
         this.partnerDeviceId = partnerDeviceId
-        this.contactKey = contactKey
         // Migration from old sdk
         PrefsOld.subscription?.let {
             Prefs.subscription = it
             PrefsOld.subscription = null
         }
-        Prefs.subscription = Prefs.subscription ?: Subscription().apply {
+        val subscription = Prefs.subscription ?: Subscription().apply {
             integrationKey = firebaseIntegrationKey ?: huaweiIntegrationKey ?: ""
         }
+        // The init key is applied once here, so a later setContactKey (logout or user switch) wins.
+        contactKey?.let { subscription.contactKey = it }
+        Prefs.subscription = subscription
     }
 
     internal fun sendSubscription() {
@@ -189,7 +190,6 @@ class SubscriptionManager :
             } else if (!subscription.deviceId.equals(deviceId) && !deviceId.isNullOrEmpty()) {
                 subscription.deviceId = deviceId
             }
-            contactKey?.let { subscription.contactKey = it }
             partnerDeviceId?.let { subscription.partnerDeviceId = it }
             subscription.apply {
                 carrierId = DengageUtils.getCarrier(ContextHolder.context)

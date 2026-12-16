@@ -29,6 +29,7 @@ class InAppMessageUtilsTest {
     @Before
     fun setup() {
         ContextHolder.context = InstrumentationRegistry.getInstrumentation().context
+        Prefs.subscription = null
     }
 
     @Test
